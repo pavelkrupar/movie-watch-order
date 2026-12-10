@@ -995,11 +995,9 @@ sourcing standard as every other curated show in this file. Season 3
 (`rop-s3`) was first kept OUT on explicit user request while it only had
 an announced date ("ještě nevznikla"), then added on request once it
 had actually started streaming (Nov 14, 2026 - E1-4 out Nov 11, E5-6
-out Nov 18, E7-8 Nov 25). E1-4 carry titles (EN + real Prime Video CZ
-titles), E5-6 English titles only (no Czech one published yet - `loc()`
-falls back to English); E7-8 fall back to plain "Episode N" pills, and there are no
-`episodeRuntimes` yet (same reason as TBBT's `stuart-s1`) - fill both in
-from TMDB once the season finishes. The seventh
+Nov 18, E7-8 Nov 24/25). All 8 episodes now carry EN titles (TMDB), CZ
+titles (Prime Video CZ / Kinobox / ČSFD) and TMDB `episodeRuntimes`,
+filled in once the season finished. The seventh
 film, the standalone animated prequel `warofrohirrim` (2024, Warner
 Bros/New Line, `animated: true`), was added in a follow-up pass - set TA
 2758-2759 per Tolkien's own Appendix A (Helm Hammerhand's death, the Long
@@ -1128,6 +1126,26 @@ marker - hovering the row on a mouse device (CSS, clicks ignored there)
 or tapping it on a touch screen only (`(hover: none)`, toggles `.is-open`)
 reveals the twist as a full-width line under the row, deliberately not a
 floating tooltip, which the dialog's scrolling body would clip.
+
+**A sixth franchise: Game of Thrones - shows only.** `MOVIES_GOT` is
+`{}`; three shows in `SERIES_GOT`/`SEASONS_GOT`: Game of Thrones (8
+seasons, 73 eps, `got-s1`..`got-s8`, series `badge: "GoT"` - this
+franchise's badge tier, same mechanism as TBBT's), House of the Dragon
+(`hotd-s1`..`-s3`, S3 aired Jun-Aug 2026) and A Knight of the Seven
+Kingdoms (`knight-s1`, Jan-Feb 2026; S2 only announced for 2027, so not
+here). Every season carries EN titles (English Wikipedia), CZ titles
+(Czech Wikipedia's episode lists, cross-checked with TMDB's Czech listing
+- disagreements and the TMDB-only parts are listed in `SERIES_GOT`'s own
+comment in data.js) and TMDB `episodeRuntimes` (TVmaze only has rounded
+60-min slots for GoT - not used). Czech show titles: "Hra o trůny", "Rod
+draka", "Rytíř Sedmi království". Both orderings are one flat era titled
+"The Game of Thrones Universe"/"Vesmír Hry o trůny". Chronological renders
+just 3 merged cards (HotD S1-3 "101–130 AC", Knight "209 AC", GoT S1-8
+"298–305 AC") with `cardGapBefore` on `knight-s1`/`got-s1` for the ~80-90
+year jumps; "AC" stays English under CS (no established Czech
+abbreviation - same call as LOTR's "TA"). Release Order renders 4 cards
+(Knight's Jan 2026 sits between HotD S2 and S3, splitting S3 off). Own
+accent: ice blue (`:root[data-franchise="got"]`).
 
 **Marvel One-Shots and the classic Netflix "Defenders Saga" shows - real
 Earth-616 content positioned by user request, not by strict date.**

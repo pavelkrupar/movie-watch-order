@@ -347,6 +347,18 @@
   --accent-ink: #2b1405;
 }
 
+/* Game of Thrones ledově modrá ("Winter is coming") - jediný ještě volný
+   odstín: dál od LOTR indigové (#9791ea) i od Marvel cobaltu Earth-828
+   (ten žije jen u Marvelu, nikdy na stejné stránce), schválně ne
+   tyrkysová/zelená (napevno --done). --accent-dim stejným ~56% poměrem
+   jako ostatní páry. */
+:root[data-franchise="got"] {
+  --accent: #7cc4f0;
+  --accent-dim: #456d86;
+  --accent-glow: rgba(124, 196, 240, 0.35);
+  --accent-ink: #0a1a24;
+}
+
 * {
   box-sizing: border-box;
 }

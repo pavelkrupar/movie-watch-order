@@ -1,10 +1,10 @@
 /**
  * Data layer.
  * -----------------------------------------------------------------------
- * Five franchises today, Star Wars, Marvel, The Big Bang Theory, The
- * Lord of the Rings and The Hunger Games - each one a fully separate
- * MOVIES/SERIES/SEASONS/ORDERINGS(/STORY_LINES) dataset, suffixed
- * _STARWARS / _MARVEL / _TBBT / _LOTR / _HG below. app.js never reads those suffixed names directly - it
+ * Six franchises today, Star Wars, Marvel, The Big Bang Theory, The
+ * Lord of the Rings, The Hunger Games and Game of Thrones - each one a
+ * fully separate MOVIES/SERIES/SEASONS/ORDERINGS(/STORY_LINES) dataset,
+ * suffixed _STARWARS / _MARVEL / _TBBT / _LOTR / _HG / _GOT below. app.js never reads those suffixed names directly - it
  * reads the bare, unsuffixed MOVIES/SERIES/SEASONS/ORDERINGS/STORY_LINES
  * identifiers everywhere (rendering, watched-state counting, runtime
  * totals, persistence validation, all of it), declared `let` at the very
@@ -69,6 +69,7 @@ const FRANCHISES = [
   { id: "tbbt", label: "The Big Bang Theory", labelCs: "Teorie velkého třesku" },
   { id: "lotr", label: "The Lord of the Rings", labelCs: "Pán prstenů" },
   { id: "hg", label: "The Hunger Games", labelCs: "Hunger Games" },
+  { id: "got", label: "Game of Thrones", labelCs: "Hra o trůny" },
 ];
 
 // The "Multiverse" checkbox filter's own buckets (see
@@ -4249,18 +4250,14 @@ const SEASONS_LOTR = {
   // Only E1-4 have confirmed titles so far - English per Forbes/Yahoo
   // (citing Prime Video's own listing; a GameRant list with different
   // titles conflicts with everything else and was ignored), Czech per
-  // Prime Video CZ's own season page. E5-6 (aired Nov 18) were added in a
-  // follow-up pass - "The Lady of Lórien"/"From Valinor" per TMDB and
-  // Edna.cz. No Czech title exists for them yet (SerialZone/Edna list only
-  // the English one), so episodeTitlesCs deliberately stays 4 long:
-  // loc() falls back to English for indices 5-6. E7-8 are left out of
-  // both arrays rather than guessed: buildEpisodePillsHtml() (app.js)
-  // falls back to a plain "Episode N" pill for any index past the end of
-  // episodeTitles, so the season still shows all 8 episodes correctly.
-  //   No episodeRuntimes yet, for the same reason as TBBT's own stuart-s1:
-  // seasonTotalRuntimeMin() needs a real number for every episode, and
-  // E5-8 haven't aired. Fill in titles + runtimes (TMDB) once the season
-  // finishes on Nov 25.
+  // Prime Video CZ's own season page. E5-8 were added in follow-up passes
+  // once they aired (E5-6 Nov 18, E7-8 Nov 24/25): English per TMDB's
+  // season page, Czech per Kinobox (E5-6, "Paní Lórienu"/"Z Valinoru")
+  // and ČSFD's own episode pages (E7-8, "Orodruina"/"Sudba lidí").
+  //   episodeRuntimes are TMDB's per-episode numbers, added once the whole
+  // season had aired (seasonTotalRuntimeMin() needs every episode). Note
+  // E3/E4 read 59/58 there, a minute longer than the BBFC figures quoted
+  // before release - TMDB wins, same source as every other curated show.
   "rop-s3": {
     id: "rop-s3",
     seriesId: "ringsofpower",
@@ -4268,8 +4265,15 @@ const SEASONS_LOTR = {
     label: "Season 3", labelCs: "Řada 3",
     episodes: 8,
     year: 2026,
-    episodeTitles: ["Marnûkh", "The Gift of Men", "The Secret Fire", "Gundabad", "The Lady of Lórien", "From Valinor"],
-    episodeTitlesCs: ["Marnûkh", "Dar lidí", "Tajný Oheň", "Gundabad"],
+    episodeTitles: [
+      "Marnûkh", "The Gift of Men", "The Secret Fire", "Gundabad",
+      "The Lady of Lórien", "From Valinor", "Orodruin", "The Doom of Men",
+    ],
+    episodeTitlesCs: [
+      "Marnûkh", "Dar lidí", "Tajný Oheň", "Gundabad",
+      "Paní Lórienu", "Z Valinoru", "Orodruina", "Sudba lidí",
+    ],
+    episodeRuntimes: [74, 69, 59, 58, 55, 65, 68, 71],
   },
 };
 
@@ -4632,6 +4636,344 @@ const VICTORS_HG = {
   ],
 };
 
+// -----------------------------------------------------------------------
+// Game of Thrones - sixth franchise (user request: "přidej celý nový
+// vesmír Game of Thrones"). Shows only (MOVIES_GOT is empty, same as
+// TBBT): Game of Thrones (HBO, 2011-2019, 8 seasons/73 episodes), its
+// prequel House of the Dragon (2022-, seasons 1-3 - S3 aired Jun-Aug 2026)
+// and A Knight of the Seven Kingdoms (Jan-Feb 2026, season 1/6 episodes;
+// S2 is only announced for 2027, so per this file's "only what's real and
+// aired" rule it isn't here). No otherEarth content, no story lines, no
+// watchlist/exclusion lists - FRANCHISE_DATA.got leaves all of those
+// empty, same "simple franchise" shape as TBBT/LOTR/HG.
+//   Sources, same "verify, don't invent" standard as every other curated
+// show here:
+// - English episode titles: English Wikipedia's per-season articles.
+// - episodeRuntimes: TMDB's own season pages (real per-episode minutes,
+//   e.g. GoT S8E3 "The Long Night" is 82) - TVmaze was checked too but
+//   only lists rounded 60-minute slots for GoT, so it wasn't used.
+// - Czech titles (fourth franchise with Czech data): Czech Wikipedia's
+//   "Seznam dílů seriálu Hra o trůny"/"...Rod draka" (HBO CZ titles),
+//   cross-checked against TMDB's Czech listing. Where the two disagreed,
+//   Czech Wikipedia won (it cites HBO): "Kniha Cizincova", "Za Zdí",
+//   "Rudý drak a zlatý", "Královna, která někdy byla" (TMDB's "...co
+//   nikdy nebyla" contradicts the English "Who Ever Was"); the one
+//   exception is "Rhaenyra Krutá" (TMDB), capitalized like the same
+//   page's own "Rhaenyra Vítězná" epithet. Czech Wikipedia's list stops
+//   at GoT season 7, so GoT S8 and A Knight of the Seven Kingdoms come
+//   from TMDB's Czech listing alone.
+// - Show titles: "Hra o trůny"/"Rod draka" are the long-established HBO
+//   CZ titles; "Rytíř Sedmi království" matches TMDB's Czech listing (Czech
+//   press writes both "Sedmi" and "sedmi" - capitalized here as the proper
+//   name of the realm, same as the GoT S8E2 episode of the same name).
+//   series.badge "GoT" (the main show is this franchise's badge tier, same
+// mechanism and reasoning as TBBT's own "TBBT" - see SERIES_TBBT). The two
+// prequels sit at plain series tier.
+const MOVIES_GOT = {};
+
+const SERIES_GOT = {
+  gameofthrones: { id: "gameofthrones", title: "Game of Thrones", titleCs: "Hra o trůny", badge: "GoT" },
+  houseofthedragon: { id: "houseofthedragon", title: "House of the Dragon", titleCs: "Rod draka" },
+  knightsevenkingdoms: { id: "knightsevenkingdoms", title: "A Knight of the Seven Kingdoms", titleCs: "Rytíř Sedmi království" },
+};
+
+// year = the season's real premiere year (drives Release Order's own
+// sort, same convention every other franchise's SEASONS_* uses).
+const SEASONS_GOT = {
+  "got-s1": {
+    id: "got-s1",
+    seriesId: "gameofthrones",
+    number: 1,
+    label: "Season 1", labelCs: "Řada 1",
+    episodes: 10,
+    year: 2011,
+    episodeTitles: [
+      "Winter Is Coming", "The Kingsroad", "Lord Snow", "Cripples, Bastards, and Broken Things",
+      "The Wolf and the Lion", "A Golden Crown", "You Win or You Die", "The Pointy End",
+      "Baelor", "Fire and Blood",
+    ],
+    episodeTitlesCs: [
+      "Zima se blíží", "Královská cesta", "Lord Sníh", "Mrzáci, bastardi a zlámané věci",
+      "Vlk a lev", "Zlatá koruna", "Zvítězíš, nebo zemřeš", "Bodej ostrým koncem",
+      "Baelor", "Oheň a krev",
+    ],
+    episodeRuntimes: [62, 56, 58, 56, 55, 53, 58, 59, 57, 53],
+  },
+  "got-s2": {
+    id: "got-s2",
+    seriesId: "gameofthrones",
+    number: 2,
+    label: "Season 2", labelCs: "Řada 2",
+    episodes: 10,
+    year: 2012,
+    episodeTitles: [
+      "The North Remembers", "The Night Lands", "What Is Dead May Never Die", "Garden of Bones",
+      "The Ghost of Harrenhal", "The Old Gods and the New", "A Man Without Honor", "The Prince of Winterfell",
+      "Blackwater", "Valar Morghulis",
+    ],
+    episodeTitlesCs: [
+      "Sever nezapomíná", "Noční krajiny", "Co je mrtvé, nemůže nikdy zemřít", "Zahrada kostí",
+      "Duch Harrenhalu", "Bohové staří a noví", "Muž beze cti", "Princ ze Zimohradu",
+      "Oheň a voda", "Valar Morghulis",
+    ],
+    episodeRuntimes: [53, 54, 53, 51, 55, 54, 56, 54, 55, 64],
+  },
+  "got-s3": {
+    id: "got-s3",
+    seriesId: "gameofthrones",
+    number: 3,
+    label: "Season 3", labelCs: "Řada 3",
+    episodes: 10,
+    year: 2013,
+    episodeTitles: [
+      "Valar Dohaeris", "Dark Wings, Dark Words", "Walk of Punishment", "And Now His Watch Is Ended",
+      "Kissed by Fire", "The Climb", "The Bear and the Maiden Fair", "Second Sons",
+      "The Rains of Castamere", "Mhysa",
+    ],
+    episodeTitlesCs: [
+      "Valar Dohaeris", "Temná křídla, temná slova", "Ulička trestu", "A nyní je jeho stráž u konce",
+      "Políbený ohněm", "Cesta vzhůru", "O medvědovi a krásné panně", "Druzí synové",
+      "Deště Kastameru", "Mhysa",
+    ],
+    episodeRuntimes: [55, 58, 53, 54, 58, 54, 58, 57, 51, 63],
+  },
+  "got-s4": {
+    id: "got-s4",
+    seriesId: "gameofthrones",
+    number: 4,
+    label: "Season 4", labelCs: "Řada 4",
+    episodes: 10,
+    year: 2014,
+    episodeTitles: [
+      "Two Swords", "The Lion and the Rose", "Breaker of Chains", "Oathkeeper",
+      "First of His Name", "The Laws of Gods and Men", "Mockingbird", "The Mountain and the Viper",
+      "The Watchers on the Wall", "The Children",
+    ],
+    episodeTitlesCs: [
+      "Dva meče", "Lev a růže", "Zbaveni okovů", "Přísežník",
+      "První svého jména", "Zákony bohů a lidí", "Drozd", "Hora a Rudá zmije",
+      "Strážci na Zdi", "Děti",
+    ],
+    episodeRuntimes: [59, 53, 57, 56, 54, 51, 52, 53, 51, 66],
+  },
+  "got-s5": {
+    id: "got-s5",
+    seriesId: "gameofthrones",
+    number: 5,
+    label: "Season 5", labelCs: "Řada 5",
+    episodes: 10,
+    year: 2015,
+    episodeTitles: [
+      "The Wars to Come", "The House of Black and White", "High Sparrow", "Sons of the Harpy",
+      "Kill the Boy", "Unbowed, Unbent, Unbroken", "The Gift", "Hardhome",
+      "The Dance of Dragons", "Mother's Mercy",
+    ],
+    episodeTitlesCs: [
+      "V očekávání válek", "Dům černé a bílé", "Nejvyšší vrabčák", "Synové Harpyje",
+      "Zabij chlapce", "Neohnuti, neskloněni, nezlomeni", "Dar", "Tvrdodomov",
+      "Tanec draků", "Matčino milosrdenství",
+    ],
+    episodeRuntimes: [53, 56, 60, 51, 57, 54, 59, 60, 53, 61],
+  },
+  "got-s6": {
+    id: "got-s6",
+    seriesId: "gameofthrones",
+    number: 6,
+    label: "Season 6", labelCs: "Řada 6",
+    episodes: 10,
+    year: 2016,
+    episodeTitles: [
+      "The Red Woman", "Home", "Oathbreaker", "Book of the Stranger",
+      "The Door", "Blood of My Blood", "The Broken Man", "No One",
+      "Battle of the Bastards", "The Winds of Winter",
+    ],
+    episodeTitlesCs: [
+      "Rudá žena", "Domů", "Křivopřísežník", "Kniha Cizincova",
+      "Vrata", "Krev mé krve", "Zlomený muž", "Nikdo",
+      "Bitva bastardů", "Vichry zimy",
+    ],
+    episodeRuntimes: [51, 54, 53, 59, 57, 52, 51, 59, 60, 68],
+  },
+  "got-s7": {
+    id: "got-s7",
+    seriesId: "gameofthrones",
+    number: 7,
+    label: "Season 7", labelCs: "Řada 7",
+    episodes: 7,
+    year: 2017,
+    episodeTitles: [
+      "Dragonstone", "Stormborn", "The Queen's Justice", "The Spoils of War",
+      "Eastwatch", "Beyond the Wall", "The Dragon and the Wolf",
+    ],
+    episodeTitlesCs: [
+      "Dračí kámen", "Za bouře zrozená", "Spravedlnost pro královnu", "Válečná kořist",
+      "Východní hlídka", "Za Zdí", "Drak a Vlk",
+    ],
+    episodeRuntimes: [59, 59, 63, 50, 59, 70, 80],
+  },
+  "got-s8": {
+    id: "got-s8",
+    seriesId: "gameofthrones",
+    number: 8,
+    label: "Season 8", labelCs: "Řada 8",
+    episodes: 6,
+    year: 2019,
+    episodeTitles: [
+      "Winterfell", "A Knight of the Seven Kingdoms", "The Long Night", "The Last of the Starks",
+      "The Bells", "The Iron Throne",
+    ],
+    episodeTitlesCs: [
+      "Zimohrad", "Rytíř Sedmi království", "Dlouhá noc", "Poslední ze Starků",
+      "Zvony", "Železný trůn",
+    ],
+    episodeRuntimes: [55, 59, 82, 79, 80, 80],
+  },
+  "hotd-s1": {
+    id: "hotd-s1",
+    seriesId: "houseofthedragon",
+    number: 1,
+    label: "Season 1", labelCs: "Řada 1",
+    episodes: 10,
+    year: 2022,
+    episodeTitles: [
+      "The Heirs of the Dragon", "The Rogue Prince", "Second of His Name", "King of the Narrow Sea",
+      "We Light the Way", "The Princess and the Queen", "Driftmark", "The Lord of the Tides",
+      "The Green Council", "The Black Queen",
+    ],
+    episodeTitlesCs: [
+      "Potomci draka", "Nezvedený princ", "Druhý svého jména", "Král Úzkého moře",
+      "Osvítíme cestu", "Princezna a královna", "Náplavomarka", "Pán přílivů",
+      "Zelená rada", "Černá královna",
+    ],
+    episodeRuntimes: [66, 54, 63, 62, 60, 67, 59, 67, 58, 59],
+  },
+  "hotd-s2": {
+    id: "hotd-s2",
+    seriesId: "houseofthedragon",
+    number: 2,
+    label: "Season 2", labelCs: "Řada 2",
+    episodes: 8,
+    year: 2024,
+    episodeTitles: [
+      "A Son for a Son", "Rhaenyra the Cruel", "The Burning Mill", "The Red Dragon and the Gold",
+      "Regent", "Smallfolk", "The Red Sowing", "The Queen Who Ever Was",
+    ],
+    episodeTitlesCs: [
+      "Syn za syna", "Rhaenyra Krutá", "Hořící mlýn", "Rudý drak a zlatý",
+      "Regent", "Prostý lid", "Rudá setba", "Královna, která někdy byla",
+    ],
+    episodeRuntimes: [58, 69, 66, 55, 63, 67, 64, 69],
+  },
+  "hotd-s3": {
+    id: "hotd-s3",
+    seriesId: "houseofthedragon",
+    number: 3,
+    label: "Season 3", labelCs: "Řada 3",
+    episodes: 8,
+    year: 2026,
+    episodeTitles: [
+      "Salt and Sea, Fire and Blood", "Queen's Landing", "Rhaenyra Triumphant", "Tumbleton",
+      "Unbowed and Unbent", "Faceless Men", "The Dragon in Winter", "The Treasons at Tumbleton",
+    ],
+    episodeTitlesCs: [
+      "Sůl a moře, oheň a krev", "Královnino přístaviště", "Rhaenyra Vítězná", "Tumbleton",
+      "Nezlomení a nepokoření", "Lidé bez tváře", "Drak v zimě", "Zrádci v Tumbletonu",
+    ],
+    episodeRuntimes: [66, 64, 57, 62, 64, 63, 64, 71],
+  },
+  "knight-s1": {
+    id: "knight-s1",
+    seriesId: "knightsevenkingdoms",
+    number: 1,
+    label: "Season 1", labelCs: "Řada 1",
+    episodes: 6,
+    year: 2026,
+    episodeTitles: [
+      "The Hedge Knight", "Hard Salt Beef", "The Squire", "Seven",
+      "In the Name of the Mother", "The Morrow",
+    ],
+    episodeTitlesCs: [
+      "Potulný rytíř", "Solené hovězí", "Panoš", "Sedm",
+      "Ve jménu matky", "Zítřek",
+    ],
+    episodeRuntimes: [42, 33, 31, 34, 37, 31],
+  },
+};
+
+// Dating uses Westeros' own "AC" (After Aegon's Conquest) years. Like
+// LOTR's "TA", the abbreviation stays English under CS too - no
+// established Czech abbreviation turned up, so none is invented (bands
+// simply carry no labelCs).
+const ORDERINGS_GOT = [
+  {
+    id: "chronological",
+    label: "Chronological",
+    labelCs: "Chronologicky",
+    description: "Ideal if you already know Westeros and want to follow its events and character arcs in chronological order.",
+    descriptionCs: "Ideální, pokud už Westeros znáte a chcete sledovat jednotlivé události a vývoj postav chronologicky.",
+    // ONE flat era with a real title, same choice TBBT/HG made for their
+    // own flat eras (see ORDERINGS_TBBT for the "title only visible once
+    // scrolled to the middle" caveat). Only three cards: all three House
+    // of the Dragon seasons merge into one card, then A Knight of the
+    // Seven Kingdoms, then all eight Game of Thrones seasons merged.
+    //   Both jumps between them are ~80-90 in-universe years, so both get
+    // cardGapBefore (same per-card mechanism LOTR/HG/Marvel use for a big
+    // jump inside one era).
+    //   Years: House of the Dragon opens with the Great Council of 101 AC
+    // and S2-S3 cover the Dance of the Dragons (129-130 AC); A Knight of
+    // the Seven Kingdoms is 209 AC on HBO's own official timeline; Game of
+    // Thrones runs 298 AC (HBO timeline: season 1) to 305 AC.
+    eras: [
+      {
+        id: "all",
+        label: "The Game of Thrones Universe",
+        labelCs: "Vesmír Hry o trůny",
+        cardGapBefore: ["knight-s1", "got-s1"],
+        itemIds: [
+          "hotd-s1", "hotd-s2", "hotd-s3",
+          "knight-s1",
+          "got-s1", "got-s2", "got-s3", "got-s4", "got-s5", "got-s6", "got-s7", "got-s8",
+        ],
+        yearBands: [
+          { label: "101–130 AC", span: 1 },
+          { label: "209 AC", span: 1 },
+          { label: "298–305 AC", span: 1 },
+        ],
+      },
+    ],
+  },
+  {
+    id: "release",
+    label: "Release Order",
+    labelCs: "Podle data vydání",
+    description: "Ideal for your first watch.",
+    descriptionCs: "Ideální pro první zhlédnutí.",
+    eras: [
+      {
+        id: "all",
+        label: "The Game of Thrones Universe",
+        labelCs: "Vesmír Hry o trůny",
+        // GoT S1-S8 merge into one card, House of the Dragon S1+S2 into
+        // another; A Knight of the Seven Kingdoms (Jan 2026) then sits
+        // between HotD S2 and S3 (Jun 2026), so S3 stays its own card
+        // here (unlike Chronological, where all three HotD seasons merge).
+        // 4 cards; the two 2026 cards share one band.
+        itemIds: [
+          "got-s1", "got-s2", "got-s3", "got-s4", "got-s5", "got-s6", "got-s7", "got-s8",
+          "hotd-s1", "hotd-s2",
+          "knight-s1",
+          "hotd-s3",
+        ],
+        yearBands: [
+          { label: "2011–2019", span: 1 },
+          { label: "2022–2024", span: 1 },
+          { label: "2026", span: 2 },
+        ],
+      },
+    ],
+  },
+];
+
 const FRANCHISE_DATA = {
   starwars: {
     movies: MOVIES_STARWARS,
@@ -4711,6 +5053,16 @@ const FRANCHISE_DATA = {
     // Only franchise with one so far - every other entry simply omits
     // `victors`, which hides the header button (populateVictorsButton()).
     victors: VICTORS_HG,
+  },
+  got: {
+    movies: MOVIES_GOT,
+    series: SERIES_GOT,
+    seasons: SEASONS_GOT,
+    orderings: ORDERINGS_GOT,
+    // Same "no equivalent concept here" reasoning as TBBT/LOTR/HG above.
+    storyLines: [],
+    doomsdayWatchlist: [],
+    coreMcuExclude: [],
   },
 };
 

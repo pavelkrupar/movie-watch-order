@@ -205,6 +205,10 @@
   // seasonMetaLineText()) - widenSeriesCard() measures this too, not just
   // the name, since either line can end up the widest thing in the row.
   const SEASON_META_FONT = "10.5px 'IBM Plex Sans', system-ui, -apple-system, sans-serif";
+  // An upcoming season's meta line leads with its premiere date in bold
+  // (.season-row__premiere, style.css) - measured with this heavier font
+  // so widenSeriesCard() doesn't under-size the row for it.
+  const SEASON_META_FONT_BOLD = "700 10.5px 'IBM Plex Sans', system-ui, -apple-system, sans-serif";
   /**
    * Only one season is ever expanded at a time, ACROSS THE WHOLE PAGE (not
    * just per card). Expanding one moves its actual row element out of the
@@ -1793,10 +1797,17 @@
     // somehow had both (none does today) - the tier hierarchy's own
     // largest step should never be silently downgraded by the smallest.
     const isBadgeTier = !!movie.badge;
-    const isShort = !isBadgeTier && movie.runtimeMin < SHORT_RUNTIME_THRESHOLD_MIN;
+    // runtimeMin is null for an upcoming movie whose length isn't known
+    // yet - that must not read as "under 20 minutes".
+    const isShort = !isBadgeTier && movie.runtimeMin != null && movie.runtimeMin < SHORT_RUNTIME_THRESHOLD_MIN;
+    const runtimeMin = movieDisplayRuntimeMin(movie);
+    // Not out yet (movie.releaseDate in the future, see isUpcoming()) -
+    // striped tile, not clickable, premiere date instead of the year.
+    const upcoming = isUpcoming(movie);
+    const isWatchedShown = isWatched && !upcoming;
 
     const card = document.createElement("article");
-    card.className = `card card--movie card--row-${row}${isWatched ? " is-watched" : ""}${otherEarth ? " card--other-earth" : ""}${isShort ? " card--short" : ""}${isBadgeTier ? " card--badge-tier" : ""} card--tile`;
+    card.className = `card card--movie card--row-${row}${isWatchedShown ? " is-watched" : ""}${upcoming ? " card--upcoming" : ""}${otherEarth ? " card--other-earth" : ""}${isShort ? " card--short" : ""}${isBadgeTier ? " card--badge-tier" : ""} card--tile`;
     card.dataset.movieId = movie.id;
     // Which SPECIFIC Earth, not just "some foreign Earth" - read by the
     // [data-other-earth-label="Earth-10005"] CSS override (--other-earth-
@@ -1824,7 +1835,7 @@
 
     card.innerHTML = `
       <div class="card__frame">
-        <button type="button" class="card__poster-wrap" aria-pressed="${isWatched}">
+        <button type="button" class="card__poster-wrap" aria-pressed="${isWatchedShown}"${upcoming ? " disabled" : ""}>
           ${posterHtml}
           <span class="card__hover-overlay">
             <span class="card__hover-icon" aria-hidden="true">
@@ -1836,17 +1847,59 @@
         </button>
         <div class="card__meta">
           ${badgeHtml}
-          <p class="card__year">${otherEarth && isChronological ? otherEarth.year : movie.year} · ${formatRuntime(movieDisplayRuntimeMin(movie))}</p>
+          ${
+            upcoming
+              ? `<p class="card__premiere">${escapeHtml(formatPremiereDate(movie.releaseDate))}</p>
+          ${runtimeMin != null ? `<p class="card__year">${formatRuntime(runtimeMin)}</p>` : ""}`
+              : `<p class="card__year">${otherEarth && isChronological ? otherEarth.year : movie.year}${runtimeMin != null ? ` · ${formatRuntime(runtimeMin)}` : ""}</p>`
+          }
           ${otherEarth ? `<p class="card__origin-earth">${escapeHtml(otherEarthDisplayText(otherEarth.label, otherEarth.variant))}</p>` : ""}
         </div>
       </div>
     `;
 
     const btn = card.querySelector(".card__poster-wrap");
+    if (upcoming) {
+      // Native `disabled` blocks the click entirely - nothing to mark as
+      // watched before the premiere.
+      btn.setAttribute("aria-label", `${loc(movie.title, movie.titleCs)} – ${loc("premieres", "premiéra")} ${formatPremiereDate(movie.releaseDate)}`);
+      return card;
+    }
     btn.setAttribute("aria-label", `${escapeHtml(loc(movie.title, movie.titleCs))} – ${isWatched ? "watched, click to unmark" : "mark as watched"}`);
     btn.addEventListener("click", () => toggleWatched(movie.id, card, btn));
 
     return card;
+  }
+
+  // A title that hasn't premiered yet: `releaseDate` (ISO "YYYY-MM-DD", or
+  // just "YYYY" while only the year is announced - data.js, on a MOVIE or a
+  // SEASON) still in the future. Compared against the viewer's LOCAL
+  // calendar date, so the card flips to a normal, clickable one on its own
+  // on premiere day - no data edit needed. Titles without a releaseDate
+  // (every already-released one) are never upcoming.
+  function isUpcoming(item) {
+    if (!item.releaseDate) return false;
+    const now = new Date();
+    // Only the YEAR announced so far ("2028") - stays upcoming through that
+    // whole year, until the data gets the real date (a plain string
+    // compare would wrongly flip it to "released" on Jan 1).
+    if (/^\d{4}$/.test(item.releaseDate)) return Number(item.releaseDate) >= now.getFullYear();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    return item.releaseDate > today; // ISO strings compare correctly as text
+  }
+
+  // "Dec 18, 2026" / "18. 12. 2026" - the full date, not just the year, is
+  // the whole point of an upcoming card, but kept SHORT (user request): a
+  // long "February 21, 2027"/"21. února 2027" made widenSeriesCard() grow
+  // a season card wider than its neighbors just to fit the date. Parsed
+  // from the parts (not new Date("YYYY-MM-DD"), which parses as UTC and
+  // can land on the previous day west of UTC); Czech is built by hand so
+  // it's always the plain numeric "d. m. yyyy".
+  function formatPremiereDate(isoDate) {
+    if (/^\d{4}$/.test(isoDate)) return isoDate; // only the year is announced so far
+    const [y, m, d] = isoDate.split("-").map(Number);
+    if (state.language === "cs") return `${d}. ${m}. ${y}`;
+    return new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   }
 
   function toggleWatched(movieId, card, btn) {
@@ -1906,7 +1959,11 @@
    */
   function buildSeriesCard(seasons, row, isChronological) {
     const series = SERIES[seasons[0].seriesId];
-    const isWatched = seasons.every((s) => isSeasonFullyWatched(s));
+    // Only RELEASED seasons decide this - an upcoming one has nothing to
+    // tick (and may not even have a known episode count yet, in which case
+    // isSeasonFullyWatched() would vacuously say true).
+    const releasedSeasons = seasons.filter((s) => !isUpcoming(s));
+    const isWatched = releasedSeasons.length > 0 && releasedSeasons.every((s) => isSeasonFullyWatched(s));
     // Same "glued onto" the axis treatment as buildCard()'s otherEarth
     // (see the comment on movie.otherEarth in data.js) - a whole SHOW set
     // outside Sacred Timeline (Your Friendly Neighborhood Spider-Man, no
@@ -1944,6 +2001,11 @@
     // should stand out exactly the way a key MOVIE already does, not a
     // parallel-but-different visual language.
     const isBadgeTier = !!series.badge;
+    // A whole NEW show (every season on this card not out yet) gets the
+    // same striped tile/dashed frame as an upcoming movie; a card mixing
+    // released and upcoming seasons stays normal, with only the upcoming
+    // ROWS striped (buildSeasonRowHtml()).
+    const allUpcoming = seasons.every((s) => isUpcoming(s));
 
     // Is this card taller than the normal two-row budget even at the
     // current (possibly max-sized) poster? Only matters for row-1: a
@@ -1958,7 +2020,7 @@
     const overflows = row === 1 && naturalH > lastTrackH + 1;
 
     const card = document.createElement("article");
-    card.className = `card card--series card--row-${row}${overflows ? " card--overflow" : ""}${isWatched ? " is-watched" : ""}${otherEarth ? " card--other-earth" : ""}${isBadgeTier ? " card--badge-tier" : ""} card--tile`;
+    card.className = `card card--series card--row-${row}${overflows ? " card--overflow" : ""}${isWatched ? " is-watched" : ""}${otherEarth ? " card--other-earth" : ""}${isBadgeTier ? " card--badge-tier" : ""}${allUpcoming ? " card--upcoming" : ""} card--tile`;
     card.dataset.movieId = seasons.map((s) => s.id).join(",");
     // See the matching comment in buildCard() - which SPECIFIC Earth, not
     // just "some foreign Earth", also driving the tile's own color now.
@@ -2043,7 +2105,7 @@
     // season rows, as wide as a movie card).
     const widestContentW = Math.max(
       ...seasons.map((s) => measureTextWidth(seasonDisplayLabel(s), SEASON_NAME_FONT)),
-      ...seasons.map((s) => measureTextWidth(seasonMetaLineText(s), SEASON_META_FONT))
+      ...seasons.map((s) => measureTextWidth(seasonMetaLineText(s), isUpcoming(s) ? SEASON_META_FONT_BOLD : SEASON_META_FONT))
     );
     const ROW_CHROME = 32; // per column: row padding + top-row gap + chevron
     const CARD_CHROME = 26; // once, not per column: .card__frame's border + .card__meta's own side padding, see css
@@ -2234,7 +2296,8 @@
   function buildSeasonRowHtml(series, season) {
     const fullyWatched = isSeasonFullyWatched(season);
     const partiallyWatched = !fullyWatched && hasAnyWatchedEpisode(season);
-    return `<div class="season-row${fullyWatched ? " is-watched" : ""}${partiallyWatched ? " is-partially-watched" : ""}" data-season-id="${season.id}">${collapsedSeasonRowInnerHtml(series, season)}</div>`;
+    const upcoming = isUpcoming(season);
+    return `<div class="season-row${fullyWatched && !upcoming ? " is-watched" : ""}${partiallyWatched && !upcoming ? " is-partially-watched" : ""}${upcoming ? " season-row--upcoming" : ""}" data-season-id="${season.id}">${collapsedSeasonRowInnerHtml(series, season)}</div>`;
   }
 
   // Just the two collapsed lines - reused both for the initial card build
@@ -2245,19 +2308,26 @@
   function collapsedSeasonRowInnerHtml(series, season) {
     const fullyWatched = isSeasonFullyWatched(season);
     const displayLabel = seasonDisplayLabel(season);
+    // Upcoming season: the row's button is natively disabled (nothing to
+    // tick yet, so no episode list to open) and the meta line leads with
+    // the premiere date instead of the year (seasonMetaLineHtml()).
+    const upcoming = isUpcoming(season);
+    const ariaLabel = upcoming
+      ? `${loc(series.title, series.titleCs)} – ${displayLabel}, ${loc("premieres", "premiéra")} ${formatPremiereDate(season.releaseDate)}`
+      : `${loc(series.title, series.titleCs)} – ${displayLabel} (${season.year})${fullyWatched ? ", watched" : ""}, show episodes`;
     return `
       <button
         type="button"
         class="season-row__header"
         aria-expanded="false"
-        aria-label="${escapeHtml(loc(series.title, series.titleCs))} – ${escapeHtml(displayLabel)} (${season.year})${fullyWatched ? ", watched" : ""}, show episodes"
+        aria-label="${escapeHtml(ariaLabel)}"${upcoming ? " disabled" : ""}
       >
         <span class="season-row__top">
           <span class="season-row__name">${escapeHtml(displayLabel)}</span>
           <span class="season-row__chevron" aria-hidden="true">›</span>
         </span>
         <span class="season-row__line2">
-          <span class="season-row__meta">${escapeHtml(seasonMetaLineText(season))}</span>
+          <span class="season-row__meta">${seasonMetaLineHtml(season)}</span>
         </span>
       </button>
     `;
@@ -2278,7 +2348,23 @@
   function seasonMetaLineText(season) {
     const runtimeMin = seasonTotalRuntimeMin(season);
     const runtimeSuffix = runtimeMin === null ? "" : ` · ${formatRuntime(runtimeMin)}`;
-    return `${season.year} · ${season.episodes}${runtimeSuffix}`;
+    // Upcoming: the full premiere date replaces the year, same as on an
+    // upcoming movie card (formatPremiereDate()).
+    const lead = isUpcoming(season) ? formatPremiereDate(season.releaseDate) : season.year;
+    // An announced-but-unscheduled season may not have an episode count
+    // yet (`episodes: null`) - then just the date/year.
+    const episodesPart = season.episodes ? ` · ${season.episodes}` : "";
+    return `${lead}${episodesPart}${runtimeSuffix}`;
+  }
+
+  // Same text as seasonMetaLineText() (which widenSeriesCard() measures),
+  // but with an upcoming season's premiere date wrapped so CSS can make it
+  // stand out (.season-row__premiere).
+  function seasonMetaLineHtml(season) {
+    const text = escapeHtml(seasonMetaLineText(season));
+    if (!isUpcoming(season)) return text;
+    const date = escapeHtml(formatPremiereDate(season.releaseDate));
+    return `<span class="season-row__premiere">${date}</span>${text.slice(date.length)}`;
   }
 
   function buildEpisodePillsHtml(season) {
@@ -2321,6 +2407,7 @@
     // click otherwise, so switching straight from one expanded season to
     // a different one is deliberately a two-click affair: the first click
     // just dismisses, same as clicking anywhere else outside the open one.
+    if (isUpcoming(season)) return; // button is disabled anyway - nothing to expand before the premiere
     rowEl.querySelector(".season-row__header").addEventListener("click", () => {
       expandSeasonRow(card, series, season, rowEl);
     });
@@ -2780,8 +2867,11 @@
   // not a season of its own, just part of one that's shown split off
   // elsewhere, and that one still only counts once.
   function getTotalUnits() {
-    const realSeasons = Object.values(SEASONS).filter((s) => !s.sliceOf).length;
-    return Object.keys(MOVIES).length + realSeasons;
+    const realSeasons = Object.values(SEASONS).filter((s) => !s.sliceOf && !isUpcoming(s)).length;
+    // An upcoming (not yet released) movie or season can't be watched, so
+    // it isn't part of the "watched X / Y" total until it premieres.
+    const releasedMovies = Object.values(MOVIES).filter((m) => !isUpcoming(m)).length;
+    return releasedMovies + realSeasons;
   }
 
   // state.watched holds movie ids AND per-episode ids, so its raw .size
@@ -2789,11 +2879,11 @@
   // episodes are all present.
   function getWatchedUnitsCount() {
     let count = 0;
-    Object.keys(MOVIES).forEach((id) => {
-      if (state.watched.has(id)) count += 1;
+    Object.values(MOVIES).forEach((m) => {
+      if (state.watched.has(m.id) && !isUpcoming(m)) count += 1;
     });
     Object.values(SEASONS)
-      .filter((s) => !s.sliceOf)
+      .filter((s) => !s.sliceOf && !isUpcoming(s))
       .forEach((season) => {
         if (isSeasonFullyWatched(season)) count += 1;
       });
@@ -2809,9 +2899,11 @@
   // silently drops a show - seasonTotalRuntimeMin() returning null is
   // just defensive, same as the `|| 0` on a card's own runtime line.
   function getTotalRuntimeMin() {
-    const moviesTotal = Object.values(MOVIES).reduce((sum, m) => sum + movieDisplayRuntimeMin(m), 0);
+    const moviesTotal = Object.values(MOVIES)
+      .filter((m) => !isUpcoming(m)) // same "not counted until it premieres" rule as getTotalUnits()
+      .reduce((sum, m) => sum + (movieDisplayRuntimeMin(m) || 0), 0); // || 0: runtime may still be unknown (null) right after a premiere
     const seasonsTotal = Object.values(SEASONS)
-      .filter((s) => !s.sliceOf)
+      .filter((s) => !s.sliceOf && !isUpcoming(s))
       .reduce((sum, s) => sum + (seasonTotalRuntimeMin(s) || 0), 0);
     return moviesTotal + seasonsTotal;
   }
@@ -2830,10 +2922,10 @@
   function getWatchedRuntimeMin() {
     let total = 0;
     Object.values(MOVIES).forEach((m) => {
-      if (state.watched.has(m.id)) total += movieDisplayRuntimeMin(m);
+      if (state.watched.has(m.id) && !isUpcoming(m)) total += movieDisplayRuntimeMin(m) || 0;
     });
     Object.values(SEASONS)
-      .filter((s) => !s.sliceOf)
+      .filter((s) => !s.sliceOf && !isUpcoming(s))
       .forEach((season) => {
         if (season.episodeRuntimes) {
           for (let n = 1; n <= season.episodes; n++) {
@@ -2960,6 +3052,9 @@
   }
 
   function isSeasonFullyWatched(season) {
+    // No known episode count yet (`episodes: null`, an announced-only
+    // season) - nothing has been watched, not "all zero of them".
+    if (!season.episodes) return false;
     for (let n = 1; n <= season.episodes; n++) {
       if (!state.watched.has(episodeId(season, n))) return false;
     }

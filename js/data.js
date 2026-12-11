@@ -229,6 +229,19 @@ const MOVIES_STARWARS = {
     runtimeMin: 132,
     type: "film",
   },
+  // Upcoming (releaseDate, see isUpcoming() in app.js) - Lucasfilm's
+  // May 28, 2027 theatrical date. Set "approximately five years" after
+  // The Rise of Skywalker (Lucasfilm/Shawn Levy), hence "cca 40 ABY" on
+  // the Chronological axis. runtimeMin unknown until release (null - the
+  // card then shows just the premiere date).
+  starfighter: {
+    id: "starfighter",
+    title: "Star Wars: Starfighter",
+    year: 2027,
+    releaseDate: "2027-05-28",
+    runtimeMin: null,
+    type: "film",
+  },
 };
 
 // animated: true (badge text suffix "(Animated)", buildSeriesCard() in
@@ -857,6 +870,20 @@ const SEASONS_STARWARS = {
     episodeRuntimes: [57, 44, 37, 41, 52, 49, 46, 49],
   },
 
+  // Season 2 - upcoming, premieres Jan 20, 2027 on Disney+ (announced at
+  // D23 2026, StarWars.com). Picks up right where season 1 ends, so it
+  // sits right after ah-s1 on the Chronological axis and merges into the
+  // same card there. Episode count not announced yet (`episodes: null`).
+  "ah-s2": {
+    id: "ah-s2",
+    seriesId: "ahsoka",
+    number: 2,
+    label: "Season 2",
+    episodes: null,
+    year: 2027,
+    releaseDate: "2027-01-20",
+  },
+
   // The Mandalorian officially numbers/titles episodes as "Chapter N",
   // counting straight through across seasons instead of resetting each
   // season (S2 starts at Chapter 9, S3 at Chapter 17) - episodePrefix
@@ -1198,7 +1225,9 @@ const ORDERINGS_STARWARS = [
         id: "nr",
         label: "The New Republic",
         description: "The Empire has fallen, but the fledgling New Republic faces its remnants and a fragile peace.",
-        itemIds: ["md-s1", "md-s2", "bf-s1", "md-s3", "ah-s1", "sc-s1", "mandoGrogu"],
+        // ah-s2 (upcoming) directly follows ah-s1 and merges into the same
+        // card, so the bands below are unchanged.
+        itemIds: ["md-s1", "md-s2", "bf-s1", "md-s3", "ah-s1", "ah-s2", "sc-s1", "mandoGrogu"],
         yearBands: [
           { label: "9 ABY", span: 1 },
           { label: "cca 9–10 ABY", span: 1 },
@@ -1216,11 +1245,13 @@ const ORDERINGS_STARWARS = [
         // straight into it - S1's last 2 episodes (Starkiller Base's
         // fallout) are split off to sit right after The Last Jedi instead
         // of with the rest of the season, see res-s1-early/-finale above
-        itemIds: ["res-s1-early", "ep7", "ep8", "res-s1-finale", "res-s2", "ep9"],
+        // starfighter (upcoming, ~5 years after Exegol) closes this era.
+        itemIds: ["res-s1-early", "ep7", "ep8", "res-s1-finale", "res-s2", "ep9", "starfighter"],
         yearBands: [
           { label: "34 ABY", span: 3 },
           { label: "34–35 ABY", span: 2 },
           { label: "35 ABY", span: 1 },
+          { label: "cca 40 ABY", span: 1 },
         ],
       },
     ],
@@ -1301,6 +1332,8 @@ const ORDERINGS_STARWARS = [
           "tu-s1",
           "maul-s1",
           "mandoGrogu",
+          "ah-s2",
+          "starfighter",
         ],
         // Real-world release years for the axis strip above the cards -
         // same drawYearBands()/`span` mechanism the chronological ordering
@@ -1338,6 +1371,7 @@ const ORDERINGS_STARWARS = [
           { label: "2024", span: 4 }, // Bad Batch S3 + Tales of the Empire + The Acolyte + Skeleton Crew
           { label: "2025", span: 2 }, // Andor S2 + Tales of the Underworld
           { label: "2026", span: 2 }, // Maul: Shadow Lord + The Mandalorian and Grogu
+          { label: "2027", span: 2 }, // Ahsoka S2 + Starfighter (both upcoming)
         ],
       },
     ],
@@ -1856,7 +1890,15 @@ const MOVIES_MARVEL = {
   // (and flagged there as possibly not final) - re-check once it's out.
   // No official in-universe date yet - see its "cca 2028" band on
   // ORDERINGS_MARVEL's Chronological, shared with spiderman4.
-  avengers5: { id: "avengers5", title: "Avengers: Doomsday", year: 2026, runtimeMin: 165, type: "film", badge: "Avengers" },
+  //   releaseDate (ISO, US theatrical) makes this an "upcoming" card until
+  // that day - striped tile, not clickable, premiere date shown instead of
+  // the year (see isUpcoming() in app.js). It flips to a normal card on
+  // its own once the date passes; the field can then stay as a record.
+  avengers5: { id: "avengers5", title: "Avengers: Doomsday", year: 2026, releaseDate: "2026-12-18", runtimeMin: 165, type: "film", badge: "Avengers" },
+  // Upcoming - Dec 17, 2027 (Marvel Studios' current date; filming was
+  // reported to run into mid-2027, so watch for a slip). Placed right
+  // after Doomsday on both axes. runtimeMin unknown (null).
+  avengers6: { id: "avengers6", title: "Avengers: Secret Wars", year: 2027, releaseDate: "2027-12-17", runtimeMin: null, type: "film", badge: "Avengers" },
   werewolfnight: { id: "werewolfnight", title: "Werewolf by Night", year: 2022, runtimeMin: 53, type: "film" },
   gotgholiday: { id: "gotgholiday", title: "The Guardians of the Galaxy Holiday Special", year: 2022, runtimeMin: 44, type: "film" },
   // Five short bonus films (4-15 min each) - originally bundled as
@@ -1937,6 +1979,18 @@ const SERIES_MARVEL = {
   daredevilba: { id: "daredevilba", title: "Daredevil: Born Again" },
   ironheart: { id: "ironheart", title: "Ironheart" },
   wonderman: { id: "wonderman", title: "Wonder Man" },
+  // VisionQuest (Disney+, Oct 13 - Nov 10, 2026, 8 episodes) - the end of
+  // the WandaVision/Agatha trilogy, Sacred Timeline. Placed right after
+  // Wonder Man ("cca 2026") on the Chronological axis - no official date.
+  visionquest: { id: "visionquest", title: "VisionQuest" },
+  // Spider-Noir (Sony/MGM+ and Prime Video, May 25/27, 2026, 8 episodes,
+  // canceled after one season) - Nicolas Cage's Ben Reilly in 1930s New
+  // York, live action, NOT Sacred Timeline: otherEarth "Earth-90214",
+  // the Marvel Noir reality (Spider-Man Noir #1, 2009), filed under the
+  // generic "others" Multiverse bucket like YFNSM/Marvel Zombies. Sorted
+  // into Chronological by its own 1930s, between Eyes of Wakanda and
+  // Captain America: The First Avenger.
+  spidernoir: { id: "spidernoir", title: "Spider-Noir" },
   // Legacy pre-Disney+ era (ABC, 2015-2016) - real Earth-616/Sacred
   // Timeline canon (see the official chronological placement on
   // SEASONS_MARVEL below), just from years before this project started
@@ -2061,6 +2115,11 @@ const SEASONS_MARVEL = {
   "daredevilba-s2": { id: "daredevilba-s2", seriesId: "daredevilba", number: 2, label: "Season 2", episodes: 8, year: 2026 },
   "ironheart-s1": { id: "ironheart-s1", seriesId: "ironheart", number: 1, label: "Season 1", episodes: 6, year: 2025 },
   "wonderman-s1": { id: "wonderman-s1", seriesId: "wonderman", number: 1, label: "Season 1", episodes: 8, year: 2026 },
+  "visionquest-s1": { id: "visionquest-s1", seriesId: "visionquest", number: 1, label: "Season 1", episodes: 8, year: 2026 },
+  "spidernoir-s1": {
+    id: "spidernoir-s1", seriesId: "spidernoir", number: 1, label: "Season 1", episodes: 8, year: 2026,
+    otherEarth: { label: "Earth-90214", year: "1930s" },
+  },
   "agentcarter-s1": { id: "agentcarter-s1", seriesId: "agentcarter", number: 1, label: "Season 1", episodes: 8, year: 2015 },
   "agentcarter-s2": { id: "agentcarter-s2", seriesId: "agentcarter", number: 2, label: "Season 2", episodes: 10, year: 2016 },
   "eyeswakanda-s1": { id: "eyeswakanda-s1", seriesId: "eyeswakanda", number: 1, label: "Season 1", episodes: 4, year: 2025 },
@@ -2216,6 +2275,7 @@ const ORDERINGS_MARVEL = [
         cardGapBefore: ["cap1"],
         itemIds: [
           "eyeswakanda-s1",
+          "spidernoir-s1",
           "cap1",
           "oneshotagentcarter",
           "agentcarter-s1",
@@ -2311,10 +2371,12 @@ const ORDERINGS_MARVEL = [
           "thunderbolts",
           "fantasticfour1",
           "wonderman-s1",
+          "visionquest-s1",
           "daredevilba-s1",
           "daredevilba-s2",
           "spiderman4",
           "avengers5",
+          "avengers6",
           "logan",
         ],
         // agentcarter-s1/-s2 and daredevilba-s1/-s2 each merge into ONE
@@ -2405,6 +2467,7 @@ const ORDERINGS_MARVEL = [
         // island, which is exactly the point.
         yearBands: [
           { label: "1260 BC – 1896", span: 1 },
+          { label: "1930s", span: 1, otherEarth: "Earth-90214" },
           { label: "1943–1945", span: 1 },
           { label: "1946", span: 1 },
           { label: "1946–1947", span: 1 },
@@ -2482,12 +2545,14 @@ const ORDERINGS_MARVEL = [
           { label: "OUTSIDE TIME", span: 1, otherEarth: "Outside Time", noTimeline: true },
           { label: "cca 2026", span: 2 },
           { label: "back to 1964", span: 1, otherEarth: "Earth-828" },
-          { label: "cca 2026", span: 1 },
+          // wonderman-s1 + visionquest-s1 (no official in-universe date)
+          { label: "cca 2026", span: 2 },
           { label: "cca late 2026 – 2027", span: 1 },
-          // spiderman4 + avengers5 - neither has a confirmed in-universe
-          // year, Doomsday is simply placed right after Brand New Day
-          // (matching their real release order), sharing its "cca" band.
-          { label: "cca 2028", span: 2 },
+          // spiderman4 + avengers5 + avengers6 - none has a confirmed
+          // in-universe year; Doomsday and Secret Wars are simply placed
+          // right after Brand New Day (matching their real release order),
+          // sharing its "cca" band.
+          { label: "cca 2028", span: 3 },
           { label: "2029", span: 1, otherEarth: "Earth-10005" },
         ],
       },
@@ -2617,8 +2682,11 @@ const ORDERINGS_MARVEL = [
           "marvelzombies-s1",
           "wonderman-s1",
           "daredevilba-s2",
+          "spidernoir-s1",
           "spiderman4",
+          "visionquest-s1",
           "avengers5",
+          "avengers6",
         ],
         // Same otherEarth split-per-band treatment as Chronological's own
         // yearBands (see the big comment on ORDERINGS_MARVEL and Gotcha #12)
@@ -2720,7 +2788,12 @@ const ORDERINGS_MARVEL = [
           { label: "2025", span: 1, otherEarth: "Earth-828" },
           { label: "2025", span: 1 },
           { label: "2025", span: 1, otherEarth: "Earth-89521" },
-          { label: "2026", span: 4 },
+          // wonderman-s1, daredevilba-s2 | spidernoir-s1 (Earth-90214, own
+          // sub-band) | spiderman4, visionquest-s1, avengers5 | avengers6
+          { label: "2026", span: 2 },
+          { label: "2026", span: 1, otherEarth: "Earth-90214" },
+          { label: "2026", span: 3 },
+          { label: "2027", span: 1 },
         ],
       },
     ],
@@ -3758,7 +3831,24 @@ const SEASONS_TBBT = {
       "Zkažené chilli a provádění intimností", "Nový nápadník a ventilování vzteku",
     ],
     episodeRuntimes: [19, 18, 19, 21, 19, 18, 20, 19, 19, 18, 18, 18, 20, 18, 19, 20, 19, 19, 19, 19, 19, 20],
+  },  // Season 3 - airing on CBS since Oct 8, 2026 (mid-season break after
+  // Dec 10, back Jan 14, 2027). Only the 9 episodes that have actually
+  // aired are listed (English titles per Wikipedia's episode table); no
+  // Czech titles or TMDB runtimes yet, same "mid-season" state stuart-s1
+  // was added in. Raise `episodes` and extend the arrays as more air.
+  //   In-universe year not stated anywhere verifiable, so the
+  // Chronological card keeps its sourced "1994–1995" band.
+  "gm-s3": {
+    id: "gm-s3", seriesId: "georgieandmandy", number: 3, label: "Season 3", labelCs: "Řada 3", episodes: 9, year: 2026,
+    episodeTitles: [
+      "Feminine Wiles and Some Tire Thing in Lubbock", "A Serious Journalist and Your Brain on Drugs",
+      "A Germ Factory and a Good Mother", "The Devil's Interval and a British Stripper",
+      "A Snotty Attitude and a Party on a School Night", "A Ten-Year Reunion and an Outta-the-Box Thinker",
+      "A Party Sub and a Six-Legged Fan", "A New Organist and an Apartment with a Pool",
+      "A Community Center and the Sexiest Kind of Tub",
+    ],
   },
+
 
   // 10 episodes, confirmed as the season's full order (episodes 9-10
   // scheduled Sept 17/24, 2026 - still ahead of "today" as this was
@@ -3909,7 +3999,7 @@ const ORDERINGS_TBBT = [
           "tbbt-s11a", "ys-s1a", "tbbt-s11b", "ys-s1b",
           "tbbt-s12a", "ys-s2a", "tbbt-s12b", "ys-s2b", "tbbt-s12c", "ys-s2c",
           "ys-s3", "ys-s4", "ys-s5", "ys-s6", "ys-s7",
-          "gm-s1", "gm-s2",
+          "gm-s1", "gm-s2", "gm-s3",
           "stuart-s1",
         ],
         // Each label is the real release-date range the CARD(s) it sits
@@ -4025,7 +4115,7 @@ const ORDERINGS_TBBT = [
         cardGapBefore: ["tbbt-s1", "stuart-s1"],
         itemIds: [
           "ys-s1", "ys-s2", "ys-s3", "ys-s4", "ys-s5", "ys-s6", "ys-s7",
-          "gm-s1", "gm-s2",
+          "gm-s1", "gm-s2", "gm-s3",
           "tbbt-s1", "tbbt-s2", "tbbt-s3", "tbbt-s4", "tbbt-s5", "tbbt-s6", "tbbt-s7", "tbbt-s8", "tbbt-s9", "tbbt-s10",
           "tbbt-s11", "tbbt-s12",
           "stuart-s1",
@@ -4191,6 +4281,19 @@ const MOVIES_LOTR = {
     animated: true,
     type: "film",
   },
+  // Upcoming - Warner Bros' Dec 17, 2027 theatrical date (Andy Serkis
+  // directing and returning as Gollum). Set between The Hobbit and The
+  // Fellowship: Gandalf and Aragorn's hunt runs TA 3009-3017 in Tolkien's
+  // own Tale of Years. No verified Czech distribution title yet (falls
+  // back to English) and no runtime (null) until release.
+  huntforgollum: {
+    id: "huntforgollum",
+    title: "The Lord of the Rings: The Hunt for Gollum",
+    year: 2027,
+    releaseDate: "2027-12-17",
+    runtimeMin: null,
+    type: "film",
+  },
 };
 
 const SERIES_LOTR = {
@@ -4329,11 +4432,14 @@ const ORDERINGS_LOTR = [
         // that file's comment on era.cardGapBefore) - pulls hobbit1
         // further from its predecessor without needing a whole extra
         // named era for one film.
-        cardGapBefore: ["hobbit1"],
-        itemIds: ["warofrohirrim", "hobbit1", "hobbit2", "hobbit3", "lotr1", "lotr2", "lotr3"],
+        // huntforgollum (TA 3009-3017) sits ~70 years after The Hobbit -
+        // same per-card gap treatment as hobbit1's own jump.
+        cardGapBefore: ["hobbit1", "huntforgollum"],
+        itemIds: ["warofrohirrim", "hobbit1", "hobbit2", "hobbit3", "huntforgollum", "lotr1", "lotr2", "lotr3"],
         yearBands: [
           { label: "TA 2758–2759", span: 1 },
           { label: "TA 2941", span: 3 },
+          { label: "TA 3009–3017", span: 1 },
           { label: "TA 3018–3019", span: 3 },
         ],
       },
@@ -4361,9 +4467,9 @@ const ORDERINGS_LOTR = [
         // stays its own separate card right after, and rop-s3 (Nov 2026)
         // comes last as a SEPARATE card of its own - warofrohirrim sits
         // between it and S2, so it can't merge with them here (unlike
-        // Chronological, where all three seasons merge). This era renders
-        // 9 cards.
-        itemIds: ["lotr1", "lotr2", "lotr3", "hobbit1", "hobbit2", "hobbit3", "rop-s1", "rop-s2", "warofrohirrim", "rop-s3"],
+        // Chronological, where all three seasons merge), then the upcoming
+        // huntforgollum (Dec 2027). This era renders 10 cards.
+        itemIds: ["lotr1", "lotr2", "lotr3", "hobbit1", "hobbit2", "hobbit3", "rop-s1", "rop-s2", "warofrohirrim", "rop-s3", "huntforgollum"],
         yearBands: [
           { label: "2001", span: 1 },
           { label: "2002", span: 1 },
@@ -4374,6 +4480,7 @@ const ORDERINGS_LOTR = [
           { label: "2022–2024", span: 1 },
           { label: "2024", span: 1 },
           { label: "2026", span: 1 },
+          { label: "2027", span: 1 },
         ],
       },
     ],
@@ -4871,6 +4978,7 @@ const SEASONS_GOT = {
     label: "Season 3", labelCs: "Řada 3",
     episodes: 8,
     year: 2026,
+    releaseDate: "2026-06-21",
     episodeTitles: [
       "Salt and Sea, Fire and Blood", "Queen's Landing", "Rhaenyra Triumphant", "Tumbleton",
       "Unbowed and Unbent", "Faceless Men", "The Dragon in Winter", "The Treasons at Tumbleton",
@@ -4881,6 +4989,22 @@ const SEASONS_GOT = {
     ],
     episodeRuntimes: [66, 64, 57, 62, 64, 63, 64, 71],
   },
+  // Season 4 - the FINAL season (HBO renewal, Nov 2025), added on user
+  // request as an upcoming season. Only the YEAR is announced so far (HBO's
+  // Casey Bloys: 2028), so releaseDate is the bare "2028" and the row shows
+  // just that - isUpcoming() keeps it upcoming through all of 2028 until
+  // the real date is filled in. Episode count not announced either
+  // (`episodes: null` - the meta line then omits it); set both, and later
+  // titles/runtimes, once HBO announces them.
+  "hotd-s4": {
+    id: "hotd-s4",
+    seriesId: "houseofthedragon",
+    number: 4,
+    label: "Season 4", labelCs: "Řada 4",
+    episodes: null,
+    year: 2028,
+    releaseDate: "2028",
+  },
   "knight-s1": {
     id: "knight-s1",
     seriesId: "knightsevenkingdoms",
@@ -4888,6 +5012,7 @@ const SEASONS_GOT = {
     label: "Season 1", labelCs: "Řada 1",
     episodes: 6,
     year: 2026,
+    releaseDate: "2026-01-18",
     episodeTitles: [
       "The Hedge Knight", "Hard Salt Beef", "The Squire", "Seven",
       "In the Name of the Mother", "The Morrow",
@@ -4898,8 +5023,28 @@ const SEASONS_GOT = {
     ],
     episodeRuntimes: [42, 33, 31, 34, 37, 31],
   },
+  // Season 2 - added before release on explicit user request, as the
+  // first real "upcoming" SEASON (see isUpcoming() in app.js): HBO
+  // announced Feb 21, 2027 (trailer, Dec 10, 2026 - UPI/Forbes/TVLine),
+  // six weekly episodes through Mar 28. Adapts the second Dunk and Egg
+  // novella, The Sworn Sword (211 AC). No episode titles or runtimes are
+  // known yet - add them (EN/CS + TMDB runtimes) once it airs; until then
+  // the row shows "date · 6".
+  "knight-s2": {
+    id: "knight-s2",
+    seriesId: "knightsevenkingdoms",
+    number: 2,
+    label: "Season 2", labelCs: "Řada 2",
+    episodes: 6,
+    year: 2027,
+    releaseDate: "2027-02-21",
+  },
 };
 
+// hotd-s3/knight-s1 carry their real premiere dates as `releaseDate`
+// (both already past, so they render as normal seasons today) - a season
+// with a future releaseDate renders as "upcoming" (see isUpcoming() in
+// app.js), which is how a future new season/show should be added.
 // Dating uses Westeros' own "AC" (After Aegon's Conquest) years. Like
 // LOTR's "TA", the abbreviation stays English under CS too - no
 // established Czech abbreviation turned up, so none is invented (bands
@@ -4930,13 +5075,20 @@ const ORDERINGS_GOT = [
         labelCs: "Vesmír Hry o trůny",
         cardGapBefore: ["knight-s1", "got-s1"],
         itemIds: [
-          "hotd-s1", "hotd-s2", "hotd-s3",
-          "knight-s1",
+          "hotd-s1", "hotd-s2", "hotd-s3", "hotd-s4",
+          "knight-s1", "knight-s2",
           "got-s1", "got-s2", "got-s3", "got-s4", "got-s5", "got-s6", "got-s7", "got-s8",
         ],
+        // knight-s1/-s2 merge into one card (same seriesId, consecutive),
+        // so they share ONE band (Gotcha #11): The Hedge Knight is 209 AC,
+        // The Sworn Sword 211 AC.
         yearBands: [
-          { label: "101–130 AC", span: 1 },
-          { label: "209 AC", span: 1 },
+          // 131 AC: hotd-s4 (merged into the same card) is the final
+          // season and should close out the Dance of the Dragons, which
+          // ends in 131 AC in Fire & Blood - a book-based projection until
+          // the season airs.
+          { label: "101–131 AC", span: 1 },
+          { label: "209–211 AC", span: 1 },
           { label: "298–305 AC", span: 1 },
         ],
       },
@@ -4957,17 +5109,25 @@ const ORDERINGS_GOT = [
         // another; A Knight of the Seven Kingdoms (Jan 2026) then sits
         // between HotD S2 and S3 (Jun 2026), so S3 stays its own card
         // here (unlike Chronological, where all three HotD seasons merge).
-        // 4 cards; the two 2026 cards share one band.
+        // 6 cards; the two 2026 cards share one band. hotd-s4 (2028)
+        // comes last, its own fully upcoming card.
         itemIds: [
           "got-s1", "got-s2", "got-s3", "got-s4", "got-s5", "got-s6", "got-s7", "got-s8",
           "hotd-s1", "hotd-s2",
           "knight-s1",
           "hotd-s3",
+          "knight-s2",
+          "hotd-s4",
         ],
+        // knight-s2 (Feb 2027) comes after hotd-s3, so it can't merge with
+        // knight-s1 here - its own card, which is therefore fully
+        // "upcoming" (striped) until the premiere.
         yearBands: [
           { label: "2011–2019", span: 1 },
           { label: "2022–2024", span: 1 },
           { label: "2026", span: 2 },
+          { label: "2027", span: 1 },
+          { label: "2028", span: 1 },
         ],
       },
     ],

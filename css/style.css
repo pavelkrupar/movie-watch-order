@@ -2142,6 +2142,88 @@ body {
   text-align: left;
 }
 
+/* Ještě nevydaný titul (releaseDate v budoucnosti u filmu NEBO řady
+   seriálu, viz isUpcoming() v app.js) - jeden společný vizuální jazyk:
+   šikmé šrafování + čárkovaný okraj = "ještě neexistuje", datum premiéry
+   tučně v barvě karty místo roku. Platí ve dvou měřítkách:
+   - celá karta (.card--upcoming): nevydaný film, nebo úplně nový seriál,
+     kde nevyšla ani jedna řada na kartě - šrafovaná dlaždice, čárkovaný
+     rámeček;
+   - jeden řádek (.season-row--upcoming): nová řada už běžícího seriálu -
+     karta zůstává normální, šrafovaný a čárkovaný je jen ten řádek.
+   Klik je v obou případech vypnutý nativním disabled (film nejde označit,
+   řada nejde rozbalit), takže ani hover nesmí nic slibovat. Šrafování
+   čte --tile-color/--tile-bg přímo v background (ne přes vlastní
+   proměnnou na :root - viz Gotcha #12), takže sedí i u karet z cizích
+   Earth. */
+.card--upcoming .card__frame {
+  border-style: dashed;
+}
+
+.card--upcoming .card__poster-placeholder {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--tile-bg) 0 9px,
+    color-mix(in srgb, var(--tile-color) 12%, var(--tile-bg)) 9px 18px
+  );
+}
+
+.card--upcoming .card__poster-wrap {
+  cursor: default;
+}
+
+.card--upcoming .card__hover-overlay {
+  display: none;
+}
+
+.card.card--upcoming:hover .card__frame {
+  transform: none;
+  box-shadow: 0 12px 24px -14px rgba(0, 0, 0, 0.7);
+}
+
+.card__premiere {
+  margin: 2px 0 0;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--tile-color);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Řádek nevydané řady - stejné šrafování v menším měřítku (užší pruhy,
+   podklad --bg-elevated jako u běžného řádku). Rámeček řádku zůstává
+   PLNÝ jako u ostatních řad (uživatelský požadavek - čárkovaný okraj
+   jen u celé karty, ne u jednotlivé řady); nevydanou řadu odlišuje
+   šrafování a datum.
+     GOTCHA: selektor je schválně ".season-row.season-row--upcoming"
+   (dvě třídy) - tohle pravidlo stojí v souboru PŘED obecným
+   ".season-row { background: ... }", takže se samotnou jednou třídou
+   (stejná specificita) ho pozdější obecné pravidlo tiše přebilo a
+   šrafování se v řádku vůbec neukázalo (nahlášeno uživatelem). */
+.season-row.season-row--upcoming {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--bg-elevated) 0 6px,
+    color-mix(in srgb, var(--tile-color) 18%, var(--bg-elevated)) 6px 12px
+  );
+}
+
+.season-row--upcoming .season-row__header {
+  cursor: default;
+}
+
+.season-row--upcoming .season-row__chevron {
+  visibility: hidden;
+}
+
+/* Datum premiéry v řádku - tučně v barvě karty. Font musí sedět se
+   SEASON_META_FONT_BOLD v app.js (widenSeriesCard() ho měří). */
+.season-row__premiere {
+  font-weight: 700;
+  color: var(--tile-color);
+}
+
 /* Řádky se sériemi – žijí pod názvem, ne přes plakát. Sbalená řada je vždy
    přesně dva řádky vysoká (viz .season-row__line2 níže) - normální
    rozložení karty se tedy nikdy nemění tím, že něco je nebo není rozbalené;
@@ -2497,7 +2579,7 @@ body {
    šedá) na hover úplně zmizí a nezůstane vykukovat jako tenký odlišný
    proužek pod/vedle outline. Ne u zhlédnutých, tam má i po najetí myší
    zůstat zelená (viz níže). */
-.card--series:hover .season-row:not(.is-watched):not(.is-flying) {
+.card--series:hover .season-row:not(.is-watched):not(.is-flying):not(.season-row--upcoming) {
   border-color: var(--tile-color-dim);
   outline-color: var(--tile-color-dim);
 }
@@ -2518,14 +2600,14 @@ body {
    redundantní pro VÝBĚR (.season-row stejně existuje jen uvnitř karty
    seriálu), slouží čistě k navýšení specificity na 5, aby tohle vyhrálo
    bez ohledu na pořadí zápisu v souboru. */
-.season-row:not(.is-watched) .season-row__header:hover,
-.season-row:not(.is-watched) .season-row__header:focus-visible {
+.season-row:not(.is-watched):not(.season-row--upcoming) .season-row__header:hover,
+.season-row:not(.is-watched):not(.season-row--upcoming) .season-row__header:focus-visible {
   color: var(--text);
   transform: translateX(2px);
 }
 
-.card--series .season-row:not(.is-watched):has(.season-row__header:hover),
-.card--series .season-row:not(.is-watched):has(.season-row__header:focus-visible) {
+.card--series .season-row:not(.is-watched):not(.season-row--upcoming):has(.season-row__header:hover),
+.card--series .season-row:not(.is-watched):not(.season-row--upcoming):has(.season-row__header:focus-visible) {
   border-color: var(--tile-color);
   outline-color: var(--tile-color);
   background: var(--surface-hover);

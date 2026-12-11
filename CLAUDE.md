@@ -13,11 +13,11 @@ that way unless the user asks otherwise.
   (maps a franchise id to its dataset), and the "active" `MOVIES`/
   `SERIES`/`SEASONS`/`ORDERINGS`/`STORY_LINES` bindings the rest of the
   app actually reads - see "Two franchises, one active dataset" below.
-  ~1800 lines - by far the biggest single source of growth here; most
+  ~5200 lines - by far the biggest single source of growth here; most
   future work on this project is adding/editing entries in this file, not
   touching app.js.
-- `js/app.js` - all rendering + interaction, one IIFE (~1700 lines).
-- `css/style.css` - all styling (~1400 lines), no preprocessor.
+- `js/app.js` - all rendering + interaction, one IIFE (~3400 lines).
+- `css/style.css` - all styling (~2900 lines), no preprocessor.
 - `favicon.svg` - hand-drawn filmstrip icon, generic (not Star-Wars-themed
   on purpose - a second franchise (Marvel) has since joined `FRANCHISES`,
   confirming why), colored from the same tokens as the rest of the page
@@ -1131,21 +1131,37 @@ floating tooltip, which the dialog's scrolling body would clip.
 `{}`; three shows in `SERIES_GOT`/`SEASONS_GOT`: Game of Thrones (8
 seasons, 73 eps, `got-s1`..`got-s8`, series `badge: "GoT"` - this
 franchise's badge tier, same mechanism as TBBT's), House of the Dragon
-(`hotd-s1`..`-s3`, S3 aired Jun-Aug 2026) and A Knight of the Seven
-Kingdoms (`knight-s1`, Jan-Feb 2026; S2 only announced for 2027, so not
-here). Every season carries EN titles (English Wikipedia), CZ titles
+(`hotd-s1`..`-s3`, S3 aired Jun-Aug 2026; `hotd-s4`, the final season,
+upcoming with only its YEAR announced - `releaseDate: "2028"`,
+`episodes: null`) and A Knight of the Seven
+Kingdoms (`knight-s1`, Jan-Feb 2026; `knight-s2`, premiering Feb 21,
+2027, added ahead of release as the first real upcoming SEASON - no
+titles/runtimes yet, see "Upcoming titles" below). Every season carries EN titles (English Wikipedia), CZ titles
 (Czech Wikipedia's episode lists, cross-checked with TMDB's Czech listing
 - disagreements and the TMDB-only parts are listed in `SERIES_GOT`'s own
 comment in data.js) and TMDB `episodeRuntimes` (TVmaze only has rounded
 60-min slots for GoT - not used). Czech show titles: "Hra o trůny", "Rod
 draka", "Rytíř Sedmi království". Both orderings are one flat era titled
 "The Game of Thrones Universe"/"Vesmír Hry o trůny". Chronological renders
-just 3 merged cards (HotD S1-3 "101–130 AC", Knight "209 AC", GoT S1-8
-"298–305 AC") with `cardGapBefore` on `knight-s1`/`got-s1` for the ~80-90
+just 3 merged cards (HotD S1-4 "101–131 AC" - 131 is a Fire & Blood
+projection for the final season, Knight S1-2 "209–211 AC",
+GoT S1-8 "298–305 AC") with `cardGapBefore` on `knight-s1`/`got-s1` for the ~80-90
 year jumps; "AC" stays English under CS (no established Czech
-abbreviation - same call as LOTR's "TA"). Release Order renders 4 cards
-(Knight's Jan 2026 sits between HotD S2 and S3, splitting S3 off). Own
+abbreviation - same call as LOTR's "TA"). Release Order renders 6 cards
+(Knight's Jan 2026 sits between HotD S2 and S3, splitting S3 off; Knight
+S2 and then HotD S4 come last, each its own fully upcoming card). Own
 accent: ice blue (`:root[data-franchise="got"]`).
+
+**2026 Marvel additions:** VisionQuest (`visionquest-s1`, Sacred
+Timeline, Oct-Nov 2026, placed after Wonder Man under "cca 2026") and
+Spider-Noir (`spidernoir-s1`, Sony/MGM+, May 2026, otherEarth
+"Earth-90214" - the Marvel Noir reality - year "1930s", "others" bucket;
+sorted by true year between Eyes of Wakanda and cap1, with its own
+otherEarth sub-bands in both orderings; `cap1` keeps its `cardGapBefore`
+so the Core MCU view, where Spider-Noir is filtered out, still shows the
+jump). Both carry only an episode count, like most Marvel shows.
+TBBT: `gm-s3` (airing since Oct 8, 2026) lists only the 9 aired episodes
+(EN titles only, no runtimes) - extend as more air.
 
 **Marvel One-Shots and the classic Netflix "Defenders Saga" shows - real
 Earth-616 content positioned by user request, not by strict date.**
@@ -1239,6 +1255,50 @@ Sacred Timeline):
   "Spring 2010" split, the "2011"/"2012"/"2013" Release Order clusters
   absorbing new members) is exactly the kind of edit Gotcha #11 warns
   about getting silently wrong.
+
+**Upcoming (not yet released) titles.** A movie OR a season with
+`releaseDate` ("YYYY-MM-DD", data.js) still in the future is "upcoming"
+per `isUpcoming()` (app.js, compared against the viewer's LOCAL calendar
+date, so it flips to normal by itself on premiere day - no data edit
+needed). One shared visual language, two scales: diagonal stripes + a
+dashed border, click natively `disabled`, and the full premiere date
+(`formatPremiereDate()` - deliberately SHORT, "Dec 18, 2026" /
+"18. 12. 2026", so it fits a normal-width row/card without widening it;
+no "Premiere" label - both user requests) in bold
+`--tile-color` in place of the year.
+- Whole card (`.card--upcoming`): an upcoming movie (`buildCard()`, date
+  on `.card__premiere`, runtime below), or a series card where EVERY
+  season is upcoming, i.e. a brand-new show (`buildSeriesCard()`'s
+  `allUpcoming`).
+- One row (`.season-row--upcoming`): a new season of a running show - the
+  card stays normal, only that row is striped (its border stays solid like
+  every other row - user request; dashed borders are for whole cards only), its button disabled
+  (no episode list to expand, `wireCollapsedSeasonRow()` skips it), the
+  chevron hidden, and its meta line leads with the date
+  (`seasonMetaLineText()`/`seasonMetaLineHtml()`, `.season-row__premiere`,
+  measured by `widenSeriesCard()` with `SEASON_META_FONT_BOLD`). Row hover
+  rules exclude `.season-row--upcoming`.
+`releaseDate` may also be just "YYYY" while only the year is announced
+(`hotd-s4`): it then stays upcoming through that whole year and shows just
+the year; a season may also have `episodes: null` (count not announced),
+and the meta line drops the count. `buildSeriesCard()`'s watched check
+only looks at released seasons, so such a season can't vacuously count as
+"fully watched".
+Upcoming movies/seasons are left out of both progress totals (units and
+runtime, watched and total) until they premiere. Real future ones today: movies `avengers5` (Dec 18, 2026), `avengers6`
+Secret Wars (Dec 17, 2027), `starfighter` (May 28, 2027, "cca 40 ABY" -
+~5 years after Exegol), `huntforgollum` (Dec 17, 2027, "TA 3009–3017"
+between The Hobbit and LOTR, `cardGapBefore`); seasons `ah-s2` (Jan 20,
+2027, merges into the Ahsoka card under Chronological), `knight-s2` (Feb
+21, 2027) and `hotd-s4` (year only). Upcoming movies may have
+`runtimeMin: null` (length not announced): `buildCard()` then omits the
+runtime, `isShort` ignores it, and the totals treat it as 0. The user's
+rule for adding upcoming titles: only ones with a concrete announced date
+(Daredevil: Born Again S3 was left out - "March 2027" is only a press
+estimate), except `hotd-s4`, added earlier with its official year; `hotd-s3`/`knight-s1` carry their real
+(past) premiere dates, which is also how this was tested - Playwright's
+`page.clock.install()` set to before those dates shows both cases (new
+season row, brand-new show card).
 
 **"Measure the real thing" over computing it by hand.** Connectors
 (`drawConnectors`), year-bands (`drawYearBands`), the first-era lead space
